@@ -4,6 +4,25 @@ import { test, expect } from '@playwright/test';
 import { readDemoStyles } from './demo-fixture.js';
 
 test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('web-component-demo-tabs', 'off');
+	});
+	for (const file of ['define.js', 'tabbed-interface.js']) {
+		await page.route(
+			`https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/${file}`,
+			async (route) =>
+				route.fulfill({
+					contentType: 'text/javascript',
+					body: await readFile(
+						new URL(
+							`../../node_modules/@aarongustafson/tabbed-interface/${file}`,
+							import.meta.url,
+						),
+						'utf8',
+					),
+				}),
+		);
+	}
 	await page.route(
 		'https://cdn.jsdelivr.net/npm/microlighter@2.2.0/dist/**',
 		(route) => route.abort(),
@@ -102,10 +121,12 @@ async function measureAll(locator) {
 			context.fillRect(0, 0, 1, 1);
 			return pixel();
 		};
+		const parent = (node) =>
+			node.assignedSlot || node.parentElement || node.getRootNode().host;
 		const background = (node) => {
 			context.clearRect(0, 0, 1, 1);
 			const ancestors = [];
-			for (; node; node = node.parentElement) ancestors.unshift(node);
+			for (; node; node = parent(node)) ancestors.unshift(node);
 			for (const ancestor of ancestors) {
 				const style = getComputedStyle(ancestor);
 				if (style.opacity !== '1')
@@ -137,26 +158,28 @@ async function measureAll(locator) {
 			const values = [luminance(a), luminance(b)].sort((a, b) => b - a);
 			return (values[0] + 0.05) / (values[1] + 0.05);
 		};
-		return elements.map((element) => {
-			const style = getComputedStyle(element);
-			const surround = background(
-				element.tagName === 'BODY' ? element : element.parentElement,
-			);
-			const fill = background(element);
-			const text = ratio(paint(style.color), fill);
-			background(element);
-			const border = paint(style.borderTopColor);
-			const paintsBorder =
-				parseFloat(style.borderTopWidth) > 0 &&
-				!['none', 'hidden'].includes(style.borderTopStyle);
-			return {
-				tag: element.tagName,
-				text,
-				boundary: paintsBorder
-					? Math.max(ratio(border, fill), ratio(border, surround))
-					: 1,
-			};
-		});
+		return elements
+			.filter((element) => element.checkVisibility())
+			.map((element) => {
+				const style = getComputedStyle(element);
+				const surround = background(
+					element.tagName === 'BODY' ? element : parent(element),
+				);
+				const fill = background(element);
+				const text = ratio(paint(style.color), fill);
+				background(element);
+				const border = paint(style.borderTopColor);
+				const paintsBorder =
+					parseFloat(style.borderTopWidth) > 0 &&
+					!['none', 'hidden'].includes(style.borderTopStyle);
+				return {
+					tag: element.tagName,
+					text,
+					boundary: paintsBorder
+						? Math.max(ratio(border, fill), ratio(border, surround))
+						: 1,
+				};
+			});
 	});
 }
 
@@ -315,7 +338,7 @@ for (const name of pages) {
 				if (['INPUT', 'BUTTON'].includes(value.tag))
 					expect(value.boundary).toBeGreaterThanOrEqual(3);
 			}
-			for (const button of await page.locator('button').all()) {
+			for (const button of await page.locator('button:visible').all()) {
 				await button.hover();
 				expect(
 					(await measurements(button)).text,
@@ -371,8 +394,10 @@ for (const name of pages) {
 		await demo(page, name);
 		await page.setViewportSize({ width: 1200, height: 800 });
 		const pair = page.locator('.code-demo-pair').first();
-		const code = await pair.locator('> :first-child').boundingBox();
-		const live = await pair.locator('> .demo').boundingBox();
+		const code = await pair.locator('micro-lighter').boundingBox();
+		const live = await pair
+			.locator('> tabbed-interface > .demo')
+			.boundingBox();
 		expect(code.x + code.width).toBeLessThanOrEqual(live.x);
 		for (const size of [16, 32]) {
 			await page.setViewportSize({ width: 320, height: 800 });
@@ -380,8 +405,10 @@ for (const name of pages) {
 			expect(
 				await page.evaluate(() => document.documentElement.scrollWidth),
 			).toBeLessThanOrEqual(320);
-			const first = await pair.locator('> :first-child').boundingBox();
-			const second = await pair.locator('> .demo').boundingBox();
+			const first = await pair.locator('micro-lighter').boundingBox();
+			const second = await pair
+				.locator('> tabbed-interface > .demo')
+				.boundingBox();
 			expect(first.y + first.height).toBeLessThanOrEqual(second.y);
 		}
 		const block = pair.locator('pre');
@@ -489,6 +516,47 @@ test('keyboard reveals and hides values with hidden submission and stable labels
 		'<b>Fictional sample</b>',
 	);
 	await expect(page.locator('#event-log b')).toHaveCount(0);
+});
+
+test('tabs preserve obfuscator fields, hidden stores, and edited values on every demo page', async ({
+	page,
+}) => {
+	for (const name of pages) {
+		await demo(page, name);
+		const pair = page.locator('.code-demo-pair').first();
+		const field = pair.locator('input:not([type="hidden"])').first();
+		const hidden = pair.locator('input[type="hidden"]').first();
+		await field.focus();
+		await field.fill('Edited fictional reference');
+		await page.keyboard.press('Tab');
+		await expect(hidden).toHaveValue('Edited fictional reference');
+		const count = await pair.locator('input[type="hidden"]').count();
+		await hidden.evaluate((store) => {
+			window.demoOriginalStore = store;
+		});
+		const toggle = page.getByRole('button', {
+			name: 'Use tabs for examples',
+		});
+		await toggle.click();
+		await expect(
+			pair.getByRole('tab', { name: 'Code', exact: true }),
+		).toHaveAttribute('aria-selected', 'true');
+		await pair
+			.getByRole('tab', { name: 'Live example', exact: true })
+			.click();
+		await field.focus();
+		await expect(field).toBeFocused();
+		await expect(field).toHaveValue('Edited fictional reference');
+		await toggle.click();
+		await expect(field).toBeVisible();
+		await expect(hidden).toHaveValue('Edited fictional reference');
+		await expect(pair.locator('input[type="hidden"]')).toHaveCount(count);
+		expect(
+			await hidden.evaluate(
+				(store) => store === window.demoOriginalStore,
+			),
+		).toBe(true);
+	}
 });
 
 test('keyboard leaves excluded and late-added inputs unchanged without masking events', async ({
