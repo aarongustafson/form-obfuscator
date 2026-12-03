@@ -10,6 +10,8 @@ export default [
 			'coverage/**',
 			'test-results/**',
 			'playwright-report/**',
+			'test/types.ts',
+			'test/types-define.ts',
 		],
 	},
 	{

@@ -131,6 +131,9 @@ Attributes and same-named JavaScript properties reflect one another. Set them
 before connection: setup reads their values once, so later changes do not
 reconfigure the active masking behavior.
 
+Setting any of these properties to `null` or `undefined` removes its attribute.
+Getters return the defaults below, not the reset value.
+
 | Attribute / property | Value and default                                    | Behavior                                                                                                                                                                                                                      |
 | -------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `character`          | String; `*` when absent or empty                     | Replacement text. The implementation also accepts strings longer than one character.                                                                                                                                          |
@@ -157,7 +160,8 @@ This element will emit two custom JavaScript events:
 - `form-obfuscator:hide` after a field is masked, including during setup
 - `form-obfuscator:reveal` after a field is revealed for editing
 
-Both events dispatch on the component and do not bubble. `event.detail.field`
+Both events dispatch on the component and are non-bubbling, non-composed, and
+non-cancelable. `event.detail.field`
 references the visible input; `event.detail.hidden` references its hidden input.
 Only managed inputs emit these events. Excluded controls and inputs added after
 setup keep their values and do not emit masking events. Both detail references
@@ -200,6 +204,10 @@ readable, editable, and named for submission. This fallback is not masked.
 
 TypeScript definitions are included with this package. You get full type support and event typings automatically when using this component in TypeScript projects.
 
+Both the class-only imports and `define.js` include the component’s tag-name and
+event types. The registration helper accepts an optional tag name and returns
+a boolean indicating whether a browser registry is available.
+
 See the [declarations](./form-obfuscator.d.ts),
 [element manifest](./custom-elements.json), and [source](./form-obfuscator.js)
 for the exported API.
@@ -220,6 +228,9 @@ npm run test:ui
 
 # Run tests with coverage
 npm run test:coverage
+
+# Check isolated class and registration-only TypeScript consumers
+npm run test:types
 
 # Chromium, Firefox, and WebKit regressions (one worker)
 npm run test:browser
