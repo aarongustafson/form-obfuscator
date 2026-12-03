@@ -233,6 +233,92 @@ describe('FormObfuscatorElement', () => {
 	});
 
 	describe('Events', () => {
+		it('ignores excluded controls without changing their values or emitting events', async () => {
+			const form = createForm(`
+				<form-obfuscator>
+					<input type="text" name="managed" value="DEMO-1234">
+					<input type="button" name="action" value="Continue">
+					<input type="checkbox" name="choice" value="yes">
+					<input type="color" name="color" value="#123456">
+					<input type="range" name="rating" value="42">
+				</form-obfuscator>
+			`);
+			const host = form.querySelector('form-obfuscator');
+			await waitFor(() => {
+				expect(
+					host.querySelector('input[type="hidden"]'),
+				).not.toBeNull();
+			});
+			const events = [];
+			host.addEventListener('form-obfuscator:hide', (event) =>
+				events.push(event),
+			);
+			host.addEventListener('form-obfuscator:reveal', (event) =>
+				events.push(event),
+			);
+
+			for (const type of ['button', 'checkbox', 'color', 'range']) {
+				const input = host.querySelector(`input[type="${type}"]`);
+				const value = input.value;
+				fireEvent.focus(input);
+				fireEvent.blur(input);
+				expect(input.value).toBe(value);
+			}
+			expect(events).toEqual([]);
+			expect(host.querySelector('input[type="hidden"]').value).toBe(
+				'DEMO-1234',
+			);
+		});
+
+		it('ignores inputs added after discovery while preserving managed event details', async () => {
+			const form = createForm(`
+				<form-obfuscator>
+					<input name="managed" value="DEMO-1234">
+				</form-obfuscator>
+			`);
+			const host = form.querySelector('form-obfuscator');
+			await waitFor(() => {
+				expect(
+					host.querySelector('input[type="hidden"]'),
+				).not.toBeNull();
+			});
+			const events = [];
+			host.addEventListener('form-obfuscator:hide', (event) =>
+				events.push(event),
+			);
+			host.addEventListener('form-obfuscator:reveal', (event) =>
+				events.push(event),
+			);
+			const late = document.createElement('input');
+			late.name = 'late';
+			late.value = 'Leave readable';
+			host.append(late);
+			fireEvent.focus(late);
+			fireEvent.blur(late);
+			expect(late.value).toBe('Leave readable');
+			expect(events).toEqual([]);
+			expect(late.name).toBe('late');
+
+			const managed = host.querySelector('input');
+			fireEvent.focus(managed);
+			expect(managed.value).toBe('DEMO-1234');
+			fireEvent.blur(managed);
+			expect(managed.value).toBe('*********');
+			expect(events.map((event) => event.type)).toEqual([
+				'form-obfuscator:reveal',
+				'form-obfuscator:hide',
+			]);
+			for (const event of events) {
+				expect(event.detail).toEqual({
+					field: managed,
+					hidden: host.querySelector('input[type="hidden"]'),
+				});
+				expect(event.bubbles).toBe(false);
+				expect(event.composed).toBe(false);
+				expect(event.cancelable).toBe(false);
+			}
+		});
+
 		it('should emit form-obfuscator:hide event on blur', async () => {
 			const form = createForm(`
 				<form-obfuscator>

@@ -259,7 +259,7 @@ export class FormObfuscatorElement extends HTMLElement {
 	__eventProxy(e) {
 		const $field = e.target;
 		const type = e.type;
-		if ($field.nodeName.toLowerCase() !== 'input') {
+		if (!this.#fieldClones.has($field)) {
 			return;
 		}
 		if (type === 'focus') {
