@@ -32,6 +32,36 @@
 				<a href="./esm.html">esm.sh example</a>
 				<a href="./unpkg.html">unpkg example</a>
 			</nav>
+			<div
+				id="demo-tabs-controls"
+				class="demo-tabs-controls"
+				hidden
+				data-code-label="Code"
+				data-live-label="Live example"
+				data-on-label="On"
+				data-off-label="Off"
+			>
+				<button
+					type="button"
+					aria-pressed="false"
+					aria-label="Use tabs for examples"
+				>
+					Use tabs for examples
+					<span data-tabs-state aria-hidden="true">Off</span>
+				</button>
+				<p>
+					Your choice is saved for other component demos on this site
+					that support tabs.
+				</p>
+			</div>
+			<p
+				id="demo-tabs-status"
+				class="enhancement-status"
+				role="status"
+				hidden
+				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
+				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
+			></p>
 		</header>
 
 		<main id="main" tabindex="-1">
@@ -58,7 +88,7 @@
 					not obfuscated.
 				</p>
 			</noscript>
-			<section id="basic-obfuscation">
+			<section id="basic-obfuscation" class="demo-section">
 				<h2>Basic Obfuscation</h2>
 				<p>
 					The simplest usage: wrap a form field with
@@ -68,19 +98,20 @@
 					field stays readable and editable.
 				</p>
 
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 1"
-									tabindex="0"
-								><code><mark>&lt;form-obfuscator&gt;</mark>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 1"
+								tabindex="0"
+							><code><mark>&lt;form-obfuscator&gt;</mark>
   &lt;label for="basic-example"&gt;
     Account reference
   &lt;/label&gt;
@@ -91,8 +122,9 @@
     value="DEMO-1234"
   /&gt;
 <mark>&lt;/form-obfuscator&gt;</mark></code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<form-obfuscator>
 								<label for="basic-example"
@@ -110,11 +142,11 @@
 								it.
 							</small>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
-			<section id="custom-characters">
+			<section id="custom-characters" class="demo-section">
 				<h2>Custom Characters</h2>
 				<p>
 					Use the <code>character</code> attribute to specify which
@@ -122,19 +154,20 @@
 					<code>*</code>.
 				</p>
 
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 2"
-									tabindex="0"
-								><code><mark>&lt;form-obfuscator character="•"&gt;</mark>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 2"
+								tabindex="0"
+							><code><mark>&lt;form-obfuscator character="•"&gt;</mark>
   &lt;label for="bullet-example"&gt;
     Bullet Obfuscation
   &lt;/label&gt;
@@ -153,8 +186,9 @@
     id="x-example"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<form-obfuscator character="•">
 								<label for="bullet-example"
@@ -168,11 +202,11 @@
 								<input type="text" id="x-example" />
 							</form-obfuscator>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
-			<section id="pattern-obfuscation">
+			<section id="pattern-obfuscation" class="demo-section">
 				<h2>Pattern-Based Obfuscation</h2>
 				<p>
 					Set <code>pattern="\d{4}$"</code> to keep the last four
@@ -181,19 +215,20 @@
 					numbers here.
 				</p>
 
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 3"
-									tabindex="0"
-								><code><mark>&lt;form-obfuscator pattern="\d{4}$"&gt;</mark>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 3"
+								tabindex="0"
+							><code><mark>&lt;form-obfuscator pattern="\d{4}$"&gt;</mark>
   &lt;label for="ssn-example"&gt;
     SSN (shows last 4 digits)
   &lt;/label&gt;
@@ -214,8 +249,9 @@
     placeholder="(555) 123-4567"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<form-obfuscator pattern="\d{4}$">
 								<label for="ssn-example"
@@ -243,30 +279,31 @@
 								them visible while obfuscating everything else.
 							</small>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
-			<section id="maximum-display-length">
+			<section id="maximum-display-length" class="demo-section">
 				<h2>Maximum Length</h2>
 				<p>
 					Use the <code>maxlength</code> attribute to limit how many
 					characters are displayed when obfuscated.
 				</p>
 
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 4"
-									tabindex="0"
-								><code><mark>&lt;form-obfuscator maxlength="4"&gt;</mark>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 4"
+								tabindex="0"
+							><code><mark>&lt;form-obfuscator maxlength="4"&gt;</mark>
   &lt;label for="max-example"&gt;
     Long Value (max 4 chars shown)
   &lt;/label&gt;
@@ -276,8 +313,9 @@
     value="DEMO-REFERENCE-123456789"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<form-obfuscator maxlength="4">
 								<label for="max-example"
@@ -294,11 +332,11 @@
 								obfuscated.
 							</small>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
-			<section id="custom-replacer">
+			<section id="custom-replacer" class="demo-section">
 				<h2>Custom Replacer Function</h2>
 				<p>
 					Set <code>replacer</code> to trusted JavaScript function
@@ -313,19 +351,20 @@
 					>.
 				</p>
 
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 5"
-									tabindex="0"
-								><code>&lt;script&gt;
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 5"
+								tabindex="0"
+							><code>&lt;script&gt;
   window.customReplacer = (match) =&gt; {
     return match.split('').map((char, i) =&gt;
       i % 2 === 0 ? char : '▪'
@@ -345,8 +384,9 @@
     value="HelloWorld"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<script>
 								window.customReplacer = (match) => {
@@ -376,7 +416,7 @@
 								custom function.
 							</small>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
@@ -387,25 +427,26 @@
 					limit to keep useful parts of a fictional value visible.
 				</p>
 
-				<div class="demo-section">
-					<section id="card-replacer">
-						<h3>Credit Card with Custom Replacer</h3>
-						<p>
-							Mask the digits before the last group while keeping
-							hyphens in place.
-						</p>
-						<div class="code-demo-pair">
-							<div class="code">
-								<micro-lighter
-									class="code-panel"
-									language="html"
-									controls="copy"
-									data-label="HTML"
-								>
-									<pre
-										aria-label="Credit Card with Custom Replacer code 6"
-										tabindex="0"
-									><code>&lt;script&gt;
+				<section id="card-replacer" class="demo-section">
+					<h3>Credit Card with Custom Replacer</h3>
+					<p>
+						Mask the digits before the last group while keeping
+						hyphens in place.
+					</p>
+					<div class="code-demo-pair">
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									aria-label="Credit Card with Custom Replacer code 6"
+									tabindex="0"
+								><code>&lt;script&gt;
   function cardNumberReplacer() {
     var beginning = arguments[0][1];
     var final_digits = arguments[0][2];
@@ -427,8 +468,9 @@
     value="1234-5678-9012-3456"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-								</micro-lighter>
-							</div>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+
 							<div class="demo" data-demo-label="Live example">
 								<script>
 									function cardNumberReplacer() {
@@ -458,26 +500,29 @@
 									visible.
 								</small>
 							</div>
-						</div>
-					</section>
-					<section id="email-domain-replacer">
-						<h3>Email with Custom Replacer</h3>
-						<p>
-							Mask the username while leaving the
-							<code>@</code> and domain visible.
-						</p>
-						<div class="code-demo-pair">
-							<div class="code">
-								<micro-lighter
-									class="code-panel"
-									language="html"
-									controls="copy"
-									data-label="HTML"
-								>
-									<pre
-										aria-label="Email with Custom Replacer code 7"
-										tabindex="0"
-									><code>&lt;script&gt;
+						</tabbed-interface>
+					</div>
+				</section>
+				<section id="email-domain-replacer" class="demo-section">
+					<h3>Email with Custom Replacer</h3>
+					<p>
+						Mask the username while leaving the
+						<code>@</code> and domain visible.
+					</p>
+					<div class="code-demo-pair">
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									aria-label="Email with Custom Replacer code 7"
+									tabindex="0"
+								><code>&lt;script&gt;
   function emailReplacer() {
     var username = arguments[0][1];
     var domain = arguments[0][2];
@@ -499,8 +544,9 @@
     value="user@example.com"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-								</micro-lighter>
-							</div>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+
 							<div class="demo" data-demo-label="Live example">
 								<script>
 									function emailReplacer() {
@@ -530,27 +576,30 @@
 									obfuscating only the username portion.
 								</small>
 							</div>
-						</div>
-					</section>
-					<section id="limited-pattern-display">
-						<h3>Pattern + Character + Maxlength</h3>
-						<p>
-							Keep the last four digits, with bullet masking
-							filling the rest of a 16-character display. The
-							input value is not shortened.
-						</p>
-						<div class="code-demo-pair">
-							<div class="code">
-								<micro-lighter
-									class="code-panel"
-									language="html"
-									controls="copy"
-									data-label="HTML"
-								>
-									<pre
-										aria-label="Pattern + Character + Maxlength code 8"
-										tabindex="0"
-									><code><mark>&lt;form-obfuscator
+						</tabbed-interface>
+					</div>
+				</section>
+				<section id="limited-pattern-display" class="demo-section">
+					<h3>Pattern + Character + Maxlength</h3>
+					<p>
+						Keep the last four digits, with bullet masking filling
+						the rest of a 16-character display. The input value is
+						not shortened.
+					</p>
+					<div class="code-demo-pair">
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									aria-label="Pattern + Character + Maxlength code 8"
+									tabindex="0"
+								><code><mark>&lt;form-obfuscator
   pattern="\d{4}$"
   character="•"
   maxlength="16"&gt;</mark>
@@ -564,8 +613,9 @@
     placeholder="1234-5678-9012-3456"
   /&gt;
 <mark>&lt;/form-obfuscator&gt; </mark></code></pre>
-								</micro-lighter>
-							</div>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+
 							<div class="demo" data-demo-label="Live example">
 								<form-obfuscator
 									pattern="\d{4}$"
@@ -588,11 +638,11 @@
 									controlled display.
 								</small>
 							</div>
-						</div>
-					</section>
-				</div>
+						</tabbed-interface>
+					</div>
+				</section>
 			</section>
-			<section id="real-world-example">
+			<section id="real-world-example" class="demo-section">
 				<h2>Real-World Example</h2>
 				<p>
 					A complete form demonstrating multiple obfuscated fields
@@ -601,19 +651,20 @@
 					JavaScript, the visible inputs keep their names and values.
 				</p>
 
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 9"
-									tabindex="0"
-								><code>&lt;form&gt;
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 9"
+								tabindex="0"
+							><code>&lt;form&gt;
   <mark>&lt;form-obfuscator&gt;</mark>
     &lt;label for="account-pwd"&gt;
       Account reference
@@ -657,8 +708,9 @@
     Submit
   &lt;/button&gt;
 &lt;/form&gt;</code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<form id="real-world-form">
 								<form-obfuscator>
@@ -704,11 +756,11 @@
 								Submit uses native form navigation.
 							</small>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 
-			<section id="event-handling">
+			<section id="event-handling" class="demo-section">
 				<h2>Event Handling</h2>
 				<p>
 					The component dispatches
@@ -718,19 +770,21 @@
 					instance and logs state changes without logging field
 					values.
 				</p>
-				<div class="demo-section">
-					<div class="code-demo-pair">
-						<div class="code">
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Example code 10"
-									tabindex="0"
-								><code><mark>&lt;form-obfuscator id="event-obfuscator"&gt;</mark>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Example code 10"
+								tabindex="0"
+							><code><mark>&lt;form-obfuscator id="event-obfuscator"&gt;</mark>
   &lt;label for="event-example"&gt;Event Demo&lt;/label&gt;
   &lt;input type="text" id="event-example" /&gt;
 <mark>&lt;/form-obfuscator&gt;</mark>
@@ -753,8 +807,9 @@
     }
   );
 &lt;/script&gt;</code></pre>
-							</micro-lighter>
-						</div>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+
 						<div class="demo" data-demo-label="Live example">
 							<form-obfuscator id="event-obfuscator">
 								<label for="event-example">Event Demo</label>
@@ -797,7 +852,7 @@
 								below.
 							</small>
 						</div>
-					</div>
+					</tabbed-interface>
 				</div>
 			</section>
 

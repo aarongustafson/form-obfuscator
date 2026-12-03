@@ -74,6 +74,7 @@
 		"postversion": "git push --follow-tags"
 	},
 	"devDependencies": {
+		"@aarongustafson/tabbed-interface": "3.2.0",
 		"@playwright/test": "^1.64.0",
 		"@open-wc/eslint-config": "^13.1.0",
 		"@testing-library/dom": "^10.4.2",

@@ -11,6 +11,33 @@ const parse = (html) => {
 	return template.content;
 };
 
+it('authors permanent Code-first tabs on every full demo without moving live fields', async () => {
+	for (const name of ['index', 'esm', 'unpkg']) {
+		const doc = parse(await read(`demo/${name}.html`));
+		expect(doc.querySelector('#demo-tabs-controls button')).not.toBeNull();
+		expect(doc.querySelector('#demo-tabs-status')).not.toBeNull();
+		for (const pair of doc.querySelectorAll('.code-demo-pair')) {
+			const host = pair.querySelector(
+				':scope > tabbed-interface[data-demo-tabs]',
+			);
+			expect(host).not.toBeNull();
+			expect(host.getAttribute('presentation')).toBe('linear');
+			expect(
+				host.querySelector(':scope > [data-demo-tab="code"]').hidden,
+			).toBe(true);
+			expect(
+				host.querySelector(':scope > [data-demo-tab="live"]').hidden,
+			).toBe(true);
+			expect(
+				host.querySelector(':scope > micro-lighter > pre'),
+			).not.toBeNull();
+			expect(
+				host.querySelector(':scope > .demo form-obfuscator'),
+			).not.toBeNull();
+		}
+	}
+});
+
 it('gives each code/live walkthrough its own unique heading destination', async () => {
 	for (const name of ['index', 'esm', 'unpkg']) {
 		const doc = parse(await read(`demo/${name}.html`));
