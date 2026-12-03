@@ -491,6 +491,79 @@ test('keyboard reveals and hides values with hidden submission and stable labels
 	await expect(page.locator('#event-log b')).toHaveCount(0);
 });
 
+test('keyboard leaves excluded and late-added inputs unchanged without masking events', async ({
+	page,
+}) => {
+	await page.route('**/managed-inputs.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Managed input fixture</title>
+				<form>
+					<form-obfuscator>
+						<label>Reference <input id="managed" name="reference" value="DEMO-1234"></label>
+						<input type="button" value="Continue">
+						<label><input type="checkbox" name="choice" value="yes" checked> Include</label>
+					</form-obfuscator>
+					<label>Outside <input></label>
+				</form>
+				<script type="module" src="/define.js"></script></html>`,
+		}),
+	);
+	await page.goto('/managed-inputs.html');
+	await expect(page.locator('input[type="hidden"]')).toHaveValue('DEMO-1234');
+	await page.locator('form-obfuscator').evaluate((host) => {
+		host.dataset.events = '[]';
+		for (const type of ['form-obfuscator:hide', 'form-obfuscator:reveal']) {
+			host.addEventListener(type, (event) => {
+				const events = JSON.parse(host.dataset.events);
+				events.push(event.detail.field.id);
+				host.dataset.events = JSON.stringify(events);
+			});
+		}
+		const label = document.createElement('label');
+		label.textContent = 'Late reference ';
+		const input = document.createElement('input');
+		input.name = 'late';
+		input.value = 'Leave readable';
+		label.append(input);
+		host.append(label);
+	});
+
+	await page.getByRole('textbox', { name: 'Reference', exact: true }).focus();
+	await page.keyboard.press('Tab');
+	await page.getByRole('button', { name: 'Continue' }).focus();
+	await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
+	await page.keyboard.press('Tab');
+	await page.getByRole('checkbox', { name: 'Include' }).focus();
+	await expect(page.getByRole('checkbox', { name: 'Include' })).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(
+		page.getByRole('textbox', { name: 'Late reference' }),
+	).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('textbox', { name: 'Outside' })).toBeFocused();
+
+	await expect(page.locator('input[type="button"]')).toHaveValue('Continue');
+	await expect(page.getByRole('checkbox')).toHaveValue('yes');
+	await expect(page.getByRole('checkbox')).toBeChecked();
+	await expect(
+		page.getByRole('textbox', { name: 'Late reference' }),
+	).toHaveValue('Leave readable');
+	await expect(page.locator('form-obfuscator')).toHaveAttribute(
+		'data-events',
+		JSON.stringify(['managed', 'managed']),
+	);
+	expect(
+		await page
+			.locator('form')
+			.evaluate((form) => Object.fromEntries(new FormData(form))),
+	).toEqual({
+		reference: 'DEMO-1234',
+		choice: 'yes',
+		late: 'Leave readable',
+	});
+});
+
 test('generated README baseline keeps reading links and transparent code surfaces readable', async ({
 	page,
 }) => {

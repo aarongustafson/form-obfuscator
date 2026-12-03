@@ -153,7 +153,9 @@ This element will emit two custom JavaScript events:
 
 Both events dispatch on the component and do not bubble. `event.detail.field`
 references the visible input; `event.detail.hidden` references its hidden input.
-Both expose values: avoid logging real sensitive data.
+Only managed inputs emit these events. Excluded controls and inputs added after
+setup keep their values and do not emit masking events. Both detail references
+expose values: avoid logging real sensitive data.
 
 ## Styling and accessibility
 
