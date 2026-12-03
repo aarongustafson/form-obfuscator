@@ -1,6 +1,9 @@
 export class FormObfuscatorElement extends HTMLElement {
 	#boundEventProxy = null;
 	#fieldClones = new WeakMap();
+	#revealedFields = new WeakSet();
+	#initializationFrame = null;
+	#initialized = false;
 
 	static get observedAttributes() {
 		return ['character', 'maxlength', 'pattern', 'replacer'];
@@ -83,7 +86,18 @@ export class FormObfuscatorElement extends HTMLElement {
 		this._upgradeProperty('maxlength');
 		this._upgradeProperty('pattern');
 		this._upgradeProperty('replacer');
-		requestAnimationFrame(() => {
+		if (this.#initialized) {
+			for (const $field of this.__$fields) {
+				if (this.contains($field) && this.#revealedFields.has($field)) {
+					this.__hide($field);
+				}
+			}
+			this.__addObservers();
+			return;
+		}
+		this.#initializationFrame = requestAnimationFrame(() => {
+			this.#initializationFrame = null;
+			if (!this.isConnected || this.#initialized) return;
 			this.__$fields = Array.from(
 				this.querySelectorAll(
 					'input:not([type=submit],[type=image],[type=button],[type=file],[type=color],[type=range],[type=radio],[type=checkbox])',
@@ -96,10 +110,15 @@ export class FormObfuscatorElement extends HTMLElement {
 			this.__pattern = this.pattern;
 			this.__replacer = this.replacer;
 			this.__init();
+			this.#initialized = true;
 		});
 	}
 
 	disconnectedCallback() {
+		if (this.#initializationFrame !== null) {
+			cancelAnimationFrame(this.#initializationFrame);
+			this.#initializationFrame = null;
+		}
 		if (this.#boundEventProxy) {
 			this.removeEventListener('focus', this.#boundEventProxy, true);
 			this.removeEventListener('blur', this.#boundEventProxy, true);
@@ -245,6 +264,7 @@ export class FormObfuscatorElement extends HTMLElement {
 		if ($field.value !== obfuscated) {
 			$field.value = obfuscated;
 		}
+		this.#revealedFields.delete($field);
 		this.__emitEvent('hide', $field);
 	}
 
@@ -253,6 +273,7 @@ export class FormObfuscatorElement extends HTMLElement {
 		if ($clone && $field.value !== $clone.value) {
 			$field.value = $clone.value;
 		}
+		this.#revealedFields.add($field);
 		this.__emitEvent('reveal', $field);
 	}
 
@@ -270,6 +291,7 @@ export class FormObfuscatorElement extends HTMLElement {
 	}
 
 	__addObservers() {
+		if (!this.isConnected) return;
 		if (!this.#boundEventProxy) {
 			this.#boundEventProxy = this.__eventProxy.bind(this);
 		}
