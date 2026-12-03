@@ -24,6 +24,117 @@ describe('FormObfuscatorElement', () => {
 		return container.querySelector('form');
 	};
 
+	describe('Connection lifecycle', () => {
+		it('cancels pending setup on removal and initializes once after reconnection', async () => {
+			const form = createForm(`
+				<form-obfuscator>
+					<input name="reference" value="DEMO-1234">
+				</form-obfuscator>
+			`);
+			const host = form.querySelector('form-obfuscator');
+			const field = host.querySelector('input');
+			host.remove();
+			await new Promise(requestAnimationFrame);
+			expect(field.name).toBe('reference');
+			expect(field.value).toBe('DEMO-1234');
+			expect(host.querySelector('input[type="hidden"]')).toBeNull();
+
+			form.append(host);
+			await waitFor(() => {
+				expect(
+					host.querySelectorAll('input[type="hidden"]'),
+				).toHaveLength(1);
+			});
+			expect(field.value).toBe('*********');
+			expect([...new FormData(form)]).toEqual([
+				['reference', 'DEMO-1234'],
+			]);
+		});
+
+		it('retains the same stores and values through repeated reconnects without rediscovery', async () => {
+			const form = createForm(`
+				<form-obfuscator character="#">
+					<input name="first" value="DEMO-1234">
+					<input name="second" value="SAMPLE-5678">
+				</form-obfuscator>
+			`);
+			const host = form.querySelector('form-obfuscator');
+			const fields = [...host.querySelectorAll('input')];
+			await waitFor(() => {
+				expect(
+					host.querySelectorAll('input[type="hidden"]'),
+				).toHaveLength(2);
+			});
+			const stores = [...host.querySelectorAll('input[type="hidden"]')];
+			const events = [];
+			host.addEventListener('form-obfuscator:hide', (event) =>
+				events.push(event),
+			);
+			const late = document.createElement('input');
+			late.name = 'late';
+			late.value = 'Leave readable';
+			host.append(late);
+
+			for (let cycle = 0; cycle < 3; cycle++) {
+				host.remove();
+				expect(stores.every((store) => host.contains(store))).toBe(
+					true,
+				);
+				form.append(host);
+				await new Promise(requestAnimationFrame);
+				expect([
+					...host.querySelectorAll('input[type="hidden"]'),
+				]).toEqual(stores);
+				expect(fields.map((field) => field.value)).toEqual([
+					'#########',
+					'###########',
+				]);
+				expect(late.value).toBe('Leave readable');
+				expect(late.name).toBe('late');
+				expect([...new FormData(form)]).toEqual([
+					['first', 'DEMO-1234'],
+					['second', 'SAMPLE-5678'],
+					['late', 'Leave readable'],
+				]);
+			}
+			expect(events).toEqual([]);
+			fireEvent.focus(fields[0]);
+			expect(fields[0].value).toBe('DEMO-1234');
+			fields[0].value = 'Edited reference';
+			fireEvent.blur(fields[0]);
+			expect(stores[0].value).toBe('Edited reference');
+		});
+
+		it('retains an in-progress edit when removed before blur and masks it on reconnect', async () => {
+			const form = createForm(`
+				<form-obfuscator>
+					<input name="reference" value="DEMO-1234">
+				</form-obfuscator>
+			`);
+			const host = form.querySelector('form-obfuscator');
+			const field = host.querySelector('input');
+			await waitFor(() => {
+				expect(
+					host.querySelector('input[type="hidden"]'),
+				).not.toBeNull();
+			});
+			const store = host.querySelector('input[type="hidden"]');
+			fireEvent.focus(field);
+			field.value = 'Edited reference';
+			host.remove();
+			form.append(host);
+			await new Promise(requestAnimationFrame);
+			expect(host.querySelectorAll('input[type="hidden"]')).toHaveLength(
+				1,
+			);
+			expect(host.querySelector('input[type="hidden"]')).toBe(store);
+			expect(store.value).toBe('Edited reference');
+			expect(field.value).toBe('****************');
+			fireEvent.focus(field);
+			expect(field.value).toBe('Edited reference');
+		});
+	});
+
 	describe('Basic functionality', () => {
 		it('should be defined as a custom element', () => {
 			expect(customElements.get('form-obfuscator')).toBe(

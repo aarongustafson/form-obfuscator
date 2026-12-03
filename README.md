@@ -114,9 +114,15 @@ first. Native validation sees the visible field’s current value; masking does
 not replace server-side validation.
 
 The component supports multiple inputs, each with its own hidden value. It
-does not watch for inputs added after setup. Disconnecting removes its focus
-and blur listeners, but does not restore names or values or remove hidden
-inputs. Reconnecting runs setup again; don’t rely on disconnect as an undo
+discovers inputs once and does not manage inputs added after setup, including
+across reconnects. Disconnecting cancels unfinished setup and removes its focus
+and blur listeners, but does not restore names or values or remove existing
+hidden inputs. Reconnecting reuses the same managed inputs, hidden stores, and
+masking configuration without repeating setup notifications.
+
+If a revealed field is removed before blur, its current edit stays in the visible
+input while disconnected. Reconnecting stores that edit and masks it again,
+emitting the usual `form-obfuscator:hide` event. Disconnecting is not an undo
 operation.
 
 ## API
