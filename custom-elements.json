@@ -11,28 +11,88 @@
 					"customElement": true,
 					"name": "FormObfuscatorElement",
 					"tagName": "form-obfuscator",
-					"description": "Web component that obfuscates fields when they don’t have focus.",
-					"members": [],
+					"description": "Masks managed input values on setup and blur, and reveals them on focus. Configuration and input discovery are setup-only. Disconnect retains masking and hidden value stores; reconnect reuses them. This is display masking, not encryption.",
+					"members": [
+						{
+							"kind": "field",
+							"name": "character",
+							"attribute": "character",
+							"reflects": true,
+							"type": { "text": "string" },
+							"default": "'*'",
+							"description": "Replacement text, read once during setup; absent or empty uses *. Null/undefined assignment removes the attribute."
+						},
+						{
+							"kind": "field",
+							"name": "maxlength",
+							"attribute": "maxlength",
+							"reflects": true,
+							"type": { "text": "number | null" },
+							"default": "null",
+							"description": "Masked display limit, read once during setup, not an input length constraint. Null/undefined assignment removes the attribute. The getter parses base-10 integers and returns null when absent."
+						},
+						{
+							"kind": "field",
+							"name": "pattern",
+							"attribute": "pattern",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"default": "null",
+							"description": "Regular expression source read once during setup. Without a replacer, keeps the first full match visible at the end. Null/undefined assignment removes the attribute. Invalid expressions can throw."
+						},
+						{
+							"kind": "field",
+							"name": "replacer",
+							"attribute": "replacer",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"default": "null",
+							"description": "Trusted JavaScript function body read once during setup; requires pattern and compiles with Function. Not a function reference. Null/undefined assignment removes the attribute. Invalid bodies or CSP restrictions can throw."
+						}
+					],
 					"attributes": [
 						{
 							"name": "character",
-							"description": "String for the replacement character.",
-							"type": {
-								"text": "string"
-							}
-						},
-						{
-							"name": "pattern",
-							"description": "An optional attribute for matching the bit of the string you want to keep visible.",
-							"type": {
-								"text": "string"
-							}
+							"fieldName": "character",
+							"description": "Replacement text; absent or empty uses *. Read once at setup.",
+							"type": { "text": "string" },
+							"default": "'*'"
 						},
 						{
 							"name": "maxlength",
-							"description": "Optional attribute for truncating the obfuscated value.",
+							"fieldName": "maxlength",
+							"description": "Masked display limit, not the input value limit. Read once at setup. Use a nonnegative integer at least as long as a preserved match; a shorter limit can throw. Nonnumeric limits warn and are ignored.",
+							"type": { "text": "number | null" },
+							"default": "null"
+						},
+						{
+							"name": "pattern",
+							"fieldName": "pattern",
+							"description": "Regular expression source without delimiters or flags, read once at setup. With no replacer, retains the first full match at the end; a nonmatch masks the whole value.",
+							"type": { "text": "string | null" },
+							"default": "null"
+						},
+						{
+							"name": "replacer",
+							"fieldName": "replacer",
+							"description": "Trusted JavaScript function body for value.replace on a pattern match; not a function reference. Without pattern, warns and is ignored. Read once at setup.",
+							"type": { "text": "string | null" },
+							"default": "null"
+						}
+					],
+					"events": [
+						{
+							"name": "form-obfuscator:hide",
+							"description": "Dispatched on the host after masking a managed field, including initial setup and reconnecting an unfinished edit. Non-bubbling, non-composed, non-cancelable. Detail {field, hidden} references the visible input and hidden value store; both can expose sensitive values.",
 							"type": {
-								"text": "number"
+								"text": "CustomEvent<FormObfuscatorHideDetail>"
+							}
+						},
+						{
+							"name": "form-obfuscator:reveal",
+							"description": "Dispatched on the host after revealing a managed field on focus. Non-bubbling, non-composed, non-cancelable. Detail {field, hidden} references the visible input and hidden value store; both can expose sensitive values.",
+							"type": {
+								"text": "CustomEvent<FormObfuscatorRevealDetail>"
 							}
 						}
 					],
@@ -48,12 +108,54 @@
 					"declaration": {
 						"name": "FormObfuscatorElement"
 					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "index.js",
+			"exports": [
+				{
+					"kind": "js",
+					"name": "FormObfuscatorElement",
+					"declaration": {
+						"name": "FormObfuscatorElement",
+						"module": "form-obfuscator.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "define.js",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "defineFormObfuscator",
+					"description": "Automatically called on module import. Registers the class when window.customElements is available, skips an existing tag, and returns false without a browser registry. Class-only imports do not register.",
+					"parameters": [
+						{
+							"name": "tagName",
+							"default": "'form-obfuscator'",
+							"optional": true,
+							"type": { "text": "string" }
+						}
+					],
+					"return": { "type": { "text": "boolean" } }
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "defineFormObfuscator",
+					"declaration": { "name": "defineFormObfuscator" }
 				},
 				{
 					"kind": "custom-element-definition",
 					"name": "form-obfuscator",
 					"declaration": {
-						"name": "FormObfuscatorElement"
+						"name": "FormObfuscatorElement",
+						"module": "form-obfuscator.js"
 					}
 				}
 			]
