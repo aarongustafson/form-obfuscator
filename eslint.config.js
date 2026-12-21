@@ -10,6 +10,7 @@ export default [
 			'coverage/**',
 			'test-results/**',
 			'playwright-report/**',
+			'_site/**',
 			'test/types.ts',
 			'test/types-define.ts',
 		],
@@ -21,7 +22,7 @@ export default [
 		},
 	},
 	{
-		files: ['**/*.test.js', 'test/**/*.js', '*config.js'],
+		files: ['**/*.test.js', 'test/**/*.js', 'scripts/*.js', '*config.js'],
 		rules: {
 			'import-x/no-extraneous-dependencies': [
 				'error',

@@ -635,8 +635,8 @@ test('keyboard leaves excluded and late-added inputs unchanged without masking e
 test('generated README baseline keeps reading links and transparent code surfaces readable', async ({
 	page,
 }) => {
-	const workflow = await read('.github/workflows/pages.yml');
-	const baseline = workflow.match(/<style>(.+)<\/style>/)[1];
+	const builder = await read('scripts/build-pages.js');
+	const baseline = builder.match(/<style>(.+)<\/style>/)[1];
 	for (const colorScheme of ['light', 'dark']) {
 		await page.emulateMedia({ colorScheme });
 		await page.setContent(
@@ -773,15 +773,15 @@ test('forced-color author rules keep solid pairs when gradients are suppressed',
 	await expect(noteCode).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 	expect((await measurements(noteCode)).text).toBeGreaterThanOrEqual(4.5);
 
-	const workflow = await read('.github/workflows/pages.yml');
-	const baseline = workflow.match(/<style>(.+)<\/style>/)[1];
+	const builder = await read('scripts/build-pages.js');
+	const baseline = builder.match(/<style>(.+)<\/style>/)[1];
 	await page.setContent(
 		`<style>${forced(baseline)} code,pre{background-image:none!important}</style><code>Inline</code><pre><code>Block</code></pre>`,
 	);
 	for (const selector of ['body > code', 'pre']) {
 		await expect(page.locator(selector)).toHaveCSS(
 			'background-color',
-			'rgb(192, 192, 192)',
+			'rgb(0, 0, 0)',
 		);
 		expect(
 			(await measurements(page.locator(selector))).text,

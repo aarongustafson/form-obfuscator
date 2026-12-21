@@ -1,0 +1,12 @@
+{
+	"id": "basic-obfuscation",
+	"title": "Basic Obfuscation",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Example code 1", "live": "Live example" },
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L4"] }
+	]
+}

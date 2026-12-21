@@ -1,0 +1,15 @@
+{
+	"id": "limited-pattern-display",
+	"title": "Pattern + Character + Maxlength",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Pattern + Character + Maxlength code 8",
+		"live": "Live example"
+	},
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L9"] }
+	]
+}

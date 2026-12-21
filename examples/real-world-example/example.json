@@ -1,0 +1,12 @@
+{
+	"id": "real-world-example",
+	"title": "Real-World Example",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Example code 9", "live": "Live example" },
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L28"] }
+	]
+}
