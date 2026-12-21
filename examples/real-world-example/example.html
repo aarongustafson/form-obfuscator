@@ -1,0 +1,32 @@
+<form id="real-world-form">
+	<form-obfuscator>
+		<label for="account-pwd">Account reference</label>
+		<input
+			type="text"
+			id="account-pwd"
+			name="reference"
+			value="DEMO-1234"
+		/>
+	</form-obfuscator>
+
+	<form-obfuscator pattern="\d{4}$">
+		<label for="account-ssn">SSN (last 4 visible)</label>
+		<input type="text" id="account-ssn" name="ssn" value="123-45-6789" />
+	</form-obfuscator>
+
+	<form-obfuscator pattern="\d{4}$" character="•">
+		<label for="account-cc">Credit Card (last 4 visible)</label>
+		<input
+			type="text"
+			id="account-cc"
+			name="credit_card"
+			value="1234-5678-9012-3456"
+		/>
+	</form-obfuscator>
+
+	<button type="submit">Submit</button>
+</form>
+<small>
+	Focus reveals each value; Tab away to mask it. Submit uses native form
+	navigation.
+</small>

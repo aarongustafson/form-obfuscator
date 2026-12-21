@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/form-obfuscator",
+	"component": {
+		"package": "@aarongustafson/form-obfuscator",
+		"tagName": "form-obfuscator",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"form-obfuscator.js",
+		"custom-elements.json"
+	],
+	"styles": ["styles.css"],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "<form-obfuscator> Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "index-introduction.html",
+			"registration": "register-local.html",
+			"sections": [
+				{ "example": "basic-obfuscation/example.json" },
+				{ "example": "custom-characters/example.json" },
+				{ "example": "pattern-obfuscation/example.json" },
+				{ "example": "maximum-display-length/example.json" },
+				{ "example": "custom-replacer/example.json" },
+				{
+					"id": "advanced-combinations",
+					"title": "Advanced Combinations",
+					"description": "advanced-description.html",
+					"examples": [
+						"card-replacer/example.json",
+						"email-domain-replacer/example.json",
+						"limited-pattern-display/example.json"
+					]
+				},
+				{ "example": "real-world-example/example.json" },
+				{ "example": "event-handling/example.json" }
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "form-obfuscator via esm.sh",
+			"eyebrow": "Web component / esm",
+			"introduction": "esm-introduction.html",
+			"registration": "esm/registration.html",
+			"sections": [{ "example": "esm/example.json" }]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "form-obfuscator via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"introduction": "unpkg-introduction.html",
+			"registration": "unpkg/registration.html",
+			"sections": [{ "example": "unpkg/example.json" }]
+		}
+	]
+}

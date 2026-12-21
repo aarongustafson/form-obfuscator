@@ -1,0 +1,26 @@
+form-obfuscator {
+	display: block;
+}
+
+#event-log {
+	display: block;
+	background-color: Canvas;
+	background-image: linear-gradient(ButtonFace, ButtonFace);
+	color: ButtonText;
+	padding: 1rem;
+	border-radius: 4px;
+	border: 1px solid currentColor;
+	font-family: system-monospace, monospace;
+	font-size: 0.875rem;
+	white-space: pre-wrap;
+	max-height: 300px;
+	overflow-y: auto;
+	margin-block: 1rem;
+}
+
+@media (forced-colors: active) {
+	#event-log {
+		background-color: ButtonFace;
+		background-image: none;
+	}
+}

@@ -1,5 +1,21 @@
 # Contributing
 
+## Editing examples
+
+Edit the HTML, descriptions, styles, and behavior in [examples/](examples/README.md),
+then run `npm run examples:build`. The compiler generates all three demo pages and
+the catalog used by Storybook; commit those outputs too. `npm run examples:check`
+reports stale output without writing files and runs as part of lint.
+
+`npm run pages:build` stages only declared public files under ignored `_site/`.
+It doesn’t deploy, publish, or change versions. Check the staged demos in a
+browser before opening a PR. Shared demo assets still belong to the starter;
+follow [the demo guide](demo/README.md) when changing them.
+
+The existing release hooks remain: an explicit version bump updates the authored
+esm.sh registration, rebuilds and stages every compiler output, and pushes the
+commit and tag through `postversion`. Don’t run that lifecycle for a demo edit.
+
 <!-- native-attribute-guidance:start f993ea9cba69b3bd285b0896205c9c6c41228cca -->
 
 ## Native attribute provenance

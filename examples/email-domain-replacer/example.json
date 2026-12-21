@@ -1,0 +1,15 @@
+{
+	"id": "email-domain-replacer",
+	"title": "Email with Custom Replacer",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Email with Custom Replacer code 7",
+		"live": "Live example"
+	},
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L12"] }
+	]
+}

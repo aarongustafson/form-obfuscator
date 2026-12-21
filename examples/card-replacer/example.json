@@ -1,0 +1,15 @@
+{
+	"id": "card-replacer",
+	"title": "Credit Card with Custom Replacer",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Credit Card with Custom Replacer code 6",
+		"live": "Live example"
+	},
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L12"] }
+	]
+}

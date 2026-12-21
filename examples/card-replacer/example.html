@@ -1,0 +1,16 @@
+<form-obfuscator
+	pattern="^((?:[\d]+\-)+)(\d+)$"
+	replacer="return arguments[1].replace(/\d/g, '*') + arguments[2]"
+>
+	<label for="cc-replacer">Credit Card</label>
+	<input
+		type="text"
+		id="cc-replacer"
+		name="cc-replacer"
+		value="1234-5678-9012-3456"
+	/>
+</form-obfuscator>
+<small>
+	Pattern captures groups of digits separated by hyphens, keeping only the
+	last group visible.
+</small>

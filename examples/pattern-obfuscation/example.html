@@ -1,0 +1,13 @@
+<form-obfuscator pattern="\d{4}$">
+	<label for="ssn-example">SSN (shows last 4 digits)</label>
+	<input type="text" id="ssn-example" placeholder="123-45-6789" />
+</form-obfuscator>
+
+<form-obfuscator pattern="\d{4}$">
+	<label for="phone-example">Phone (shows last 4 digits)</label>
+	<input type="text" id="phone-example" placeholder="(555) 123-4567" />
+</form-obfuscator>
+<small>
+	The pattern matches the last 4 digits, keeping them visible while
+	obfuscating everything else.
+</small>

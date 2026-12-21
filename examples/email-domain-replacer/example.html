@@ -1,0 +1,16 @@
+<form-obfuscator
+	pattern="^(.*?)(@.+)$"
+	replacer="return arguments[1].replace(/./g, '*') + arguments[2]"
+>
+	<label for="email-replacer">Email Address</label>
+	<input
+		type="text"
+		id="email-replacer"
+		name="email-replacer"
+		value="user@example.com"
+	/>
+</form-obfuscator>
+<small>
+	Pattern separates username from domain, obfuscating only the username
+	portion.
+</small>

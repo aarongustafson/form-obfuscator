@@ -1,7 +1,10 @@
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { expect, it, vi } from 'vitest';
+import { marked } from 'marked';
+import { buildPages } from '../scripts/build-pages.js';
 
 const read = (path) => readFile(resolve(path), 'utf8');
 
@@ -101,10 +104,10 @@ it('keeps the basic fictional reference and scoped event example reproducible', 
 	expect(events).not.toBeNull();
 	const shown = events.querySelector('pre code').textContent;
 	expect(shown).toContain('<form-obfuscator id="event-obfuscator">');
-	expect(shown).toContain("document.getElementById('event-obfuscator')");
+	expect(shown).toContain("root.querySelector('#event-obfuscator')");
 	// The displayed example must attach listeners after its instance exists.
 	expect(shown.indexOf('<form-obfuscator')).toBeLessThan(
-		shown.indexOf('<script>'),
+		shown.indexOf('<script type="module">'),
 	);
 });
 
@@ -146,7 +149,7 @@ it('provides paired examples, fallback guidance, and credits on every import pag
 it('preserves release scripts, versioned class import, and guarded registration', async () => {
 	const pkg = JSON.parse(await read('package.json'));
 	expect(pkg.scripts.version).toBe(
-		'node scripts/update-demo-versions.js && git add demo/esm.html',
+		'node scripts/update-demo-versions.js && npm run examples:build -- --stage && git add examples/esm/registration.html',
 	);
 	expect(pkg.scripts.postversion).toBe('git push --follow-tags');
 	expect(await read('demo/esm.html')).toContain(
@@ -161,11 +164,14 @@ it('preserves release scripts, versioned class import, and guarded registration'
 });
 
 it('pairs the generated README page and retains native link colors', async () => {
+	const builder = await read('scripts/build-pages.js');
+	expect(builder).toContain('color:CanvasText;background:Canvas');
+	expect(builder).toContain('color:LinkText');
+	expect(builder).not.toContain('hotpink');
 	const workflow = await read('.github/workflows/pages.yml');
-	expect(workflow).toContain('color:CanvasText;background:Canvas');
-	expect(workflow).toContain('color:LinkText');
-	expect(workflow).not.toContain('hotpink');
-	expect(workflow).toContain('sed \'s/<pre>/<pre tabindex="0">/g\'');
+	expect(workflow).toContain('run: npm run pages:build');
+	expect(workflow).toContain("path: '_site'");
+	expect(workflow).toContain('needs: build');
 });
 
 it('retains the version helper without bumping, staging, tagging, or pushing', async () => {
@@ -180,52 +186,69 @@ it('retains the version helper without bumping, staging, tagging, or pushing', a
 
 for (const failing of [false, true]) {
 	it(`README conversion ${failing ? 'failure stops deployment' : 'success preserves focusable code and proceeds'}`, async () => {
-		const workflow = await read('.github/workflows/pages.yml');
-		const conversion = workflow
-			.split('              run: |\n')[1]
-			.split('\n\n')[0]
-			.replace(/^ {18}/gm, '')
-			.replaceAll(
-				'${{ github.event.repository.name }}',
-				'form-obfuscator',
-			);
-		const fixture = resolve(
-			`coverage/pages-conversion-${process.pid}-${failing}`,
-		);
-		await mkdir(fixture, { recursive: true });
+		const fixture = await mkdtemp(resolve(tmpdir(), 'obfuscator-pages-'));
+		let parser;
 		try {
-			const converter = failing
-				? "npx() { printf '%s\\n' '<pre>Partial conversion</pre>'; return 47; }\n"
-				: "npx() { printf '%s\\n' '<pre><code>Example</code></pre>'; }\n";
-			const result = spawnSync(
-				'bash',
-				[
-					'-e',
-					'-c',
-					`${converter}${conversion}\nprintf deployed > deployment-reached`,
-				],
-				{ cwd: fixture, encoding: 'utf8' },
+			for (const file of [
+				'examples',
+				'demo',
+				'package.json',
+				'README.md',
+				'LICENSE',
+				'index.js',
+				'define.js',
+				'form-obfuscator.js',
+				'custom-elements.json',
+			])
+				await cp(resolve(file), resolve(fixture, file), {
+					recursive: true,
+				});
+			await mkdir(resolve(fixture, '_site'));
+			await writeFile(
+				resolve(fixture, '_site/previous.txt'),
+				'Previous working site.',
 			);
-			expect(result.error).toBeUndefined();
-			expect(result.status).toBe(failing ? 47 : 0);
-			const html = await readFile(resolve(fixture, 'index.html'), 'utf8');
 			if (failing) {
-				expect(html).not.toContain('</body></html>');
-				await expect(
-					readFile(resolve(fixture, 'deployment-reached')),
-				).rejects.toMatchObject({ code: 'ENOENT' });
-			} else {
-				expect(html).toContain(
-					'<pre tabindex="0"><code>Example</code></pre>',
+				parser = vi
+					.spyOn(marked, 'parse')
+					.mockRejectedValueOnce(new Error('Conversion failed'));
+				await expect(buildPages({ cwd: fixture })).rejects.toThrow(
+					'Conversion failed',
 				);
 				expect(
 					await readFile(
-						resolve(fixture, 'deployment-reached'),
+						resolve(fixture, '_site/previous.txt'),
 						'utf8',
 					),
-				).toBe('deployed');
+				).toBe('Previous working site.');
+				await expect(
+					readFile(resolve(fixture, '_site/index.html')),
+				).rejects.toMatchObject({ code: 'ENOENT' });
+			} else {
+				const output = await buildPages({ cwd: fixture });
+				const html = await readFile(
+					resolve(output, 'index.html'),
+					'utf8',
+				);
+				expect(html).toContain('<pre tabindex="0"><code');
+				expect(html).not.toContain('<pre>');
+				for (const file of [
+					'package.json',
+					'examples/index.json',
+					'scripts/build-pages.js',
+				])
+					await expect(
+						readFile(resolve(output, file)),
+					).rejects.toMatchObject({ code: 'ENOENT' });
+				expect(
+					await readFile(
+						resolve(output, 'examples/event-handling/behavior.js'),
+						'utf8',
+					),
+				).toBe(await read('examples/event-handling/behavior.js'));
 			}
 		} finally {
+			parser?.mockRestore();
 			await rm(fixture, { recursive: true, force: true });
 		}
 	});
