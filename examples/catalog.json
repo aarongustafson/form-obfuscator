@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/form-obfuscator",
 		"tagName": "form-obfuscator",
 		"registrationExport": "./define.js",
-		"version": "3.2.0"
+		"version": "3.3.0"
 	},
 	"styles": "form-obfuscator {\n\tdisplay: block;\n}\n\n#event-log {\n\tdisplay: block;\n\tbackground-color: Canvas;\n\tbackground-image: linear-gradient(ButtonFace, ButtonFace);\n\tcolor: ButtonText;\n\tpadding: 1rem;\n\tborder-radius: 4px;\n\tborder: 1px solid currentColor;\n\tfont-family: system-monospace, monospace;\n\tfont-size: 0.875rem;\n\twhite-space: pre-wrap;\n\tmax-height: 300px;\n\toverflow-y: auto;\n\tmargin-block: 1rem;\n}\n\n@media (forced-colors: active) {\n\t#event-log {\n\t\tbackground-color: ButtonFace;\n\t\tbackground-image: none;\n\t}\n}\n",
 	"publicFiles": [
@@ -258,8 +258,8 @@
 				{
 					"file": "registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { FormObfuscatorElement } from 'https://esm.sh/@aarongustafson/form-obfuscator@3.2.0/form-obfuscator.js?bundle&target=es2022';\n\n  if (!customElements.get('form-obfuscator')) {\n    customElements.define('form-obfuscator', FormObfuscatorElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormObfuscatorElement } from 'https://esm.sh/@aarongustafson/form-obfuscator@3.2.0/form-obfuscator.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-obfuscator')) {\n    customElements.define('form-obfuscator', FormObfuscatorElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { FormObfuscatorElement } from 'https://esm.sh/@aarongustafson/form-obfuscator@3.3.0/form-obfuscator.js?bundle&target=es2022';\n\n  if (!customElements.get('form-obfuscator')) {\n    customElements.define('form-obfuscator', FormObfuscatorElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormObfuscatorElement } from 'https://esm.sh/@aarongustafson/form-obfuscator@3.3.0/form-obfuscator.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-obfuscator')) {\n    customElements.define('form-obfuscator', FormObfuscatorElement);\n  }\n&lt;/script&gt;</mark>"
 				},
 				{
 					"file": "example.html",
